@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Objective Builder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      /* match UNCA site background: light grey */
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+      padding: 20px 30px 30px 30px;
+      margin: 40px auto;
+    }
+    h1 {
+      text-align: center;
+      color: #00305e; /* UNCA dark blue for headings */
+      margin-bottom: 10px;
+    }
+    p.description {
+      color: #666;
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+      line-height: 1.4;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #333;
+    }
+    .form-group select,
+    .form-group input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .form-group textarea {
+      width: 100%;
+      padding: 8px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    .form-group select {
+      background-color: #fff;
+    }
+    #generateBtn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      color: #fff;
+      background-color: #00305e; /* primary UNCA blue */
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    #generateBtn:hover {
+      background-color: #00234b; /* darker shade on hover */
+    }
+    .output {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f0f5ff; /* very light blue */
+      border-left: 4px solid #00305e; /* accent border matching UNCA blue */
+      border-radius: 4px;
+      font-size: 1rem;
+      color: #333;
+    }
+
+    /* Color-coded spans for generated objectives */
+    .output span.action {
+      color: #007acc;
+      font-weight: bold;
+    }
+    .output span.measure {
+      color: #2ca02c;
+      font-weight: bold;
+    }
+    .output span.content {
+      color: #d62728;
+      font-weight: bold;
+    }
+    .output span.activity {
+      color: #6a3d9a;
+      font-weight: bold;
+    }
+
+    /* Styles for the Bloom's taxonomy visual */
+    .taxonomy-visual {
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .taxonomy-visual img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .taxonomy-caption {
+      font-size: 0.8rem;
+      color: #555;
+      margin-top: 4px;
+    }
+    .taxonomy-caption a {
+      color: #00305e;
+      text-decoration: underline;
+    }
+    /* Color-coded labels for correlation with output */
+    .label-action {
+      color: #007acc !important;
+      font-weight: bold;
+    }
+    .label-measure {
+      color: #2ca02c !important;
+      font-weight: bold;
+    }
+    .label-content {
+      color: #d62728 !important;
+      font-weight: bold;
+    }
+    .label-activity {
+      color: #6a3d9a !important;
+      font-weight: bold;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: #888;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Learning Objective Builder</h1>
+    <p class="description">
+      Use this tool to craft clear learning objectives aligned with your standards. The objective
+      follows the formula: <strong>Students will [Action] [Content] [Measure]</strong>, with an
+      optional activity context at the beginning. For example: <em>“Based on what they read in the
+      first half of a fiction story, students will write a reasonable prediction for how the main
+      character will respond to a challenge in the second half.”</em> Choose an action verb from
+      Bloom's taxonomy, define what content students will learn, and specify how well they should
+      demonstrate their learning. If students are doing a specific activity (e.g., reading a story
+      excerpt or conducting a lab), you can describe it below and the tool will incorporate it into
+      the objective.
+    </p>
+
+    <!-- Bloom's taxonomy visual -->
+    <div class="taxonomy-visual">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Bloom%27s_Revised_Taxonomy.jpg/800px-Bloom%27s_Revised_Taxonomy.jpg" alt="Bloom's Revised Taxonomy pyramid showing levels from Remember to Create">
+      <p class="taxonomy-caption">
+        Bloom’s Revised Taxonomy pyramid image courtesy of Vanderbilt University Center for Teaching and released under a
+        <a href="https://creativecommons.org/licenses/by/2.0/">Creative&nbsp;Commons&nbsp;Attribution&nbsp;2.0</a> license. For more on Bloom’s taxonomy and the graphic, see the Vanderbilt Center for Teaching
+        guide on Bloom’s taxonomy【62911865913487†L67-L72】.
+      </p>
+    </div>
+    <div class="form-group">
+      <label for="standardInput">Standard (Full text of the learning standard)</label>
+      <textarea id="standardInput" rows="3" placeholder="e.g., Students will be able to write a reasonable prediction for how the main character will respond to a challenge in the second half."></textarea>
+      <p class="note" style="margin-top:4px;">Optional: paste the full standard here. When generating, the tool will try to extract the key learning outcome based on your selected action.</p>
+    </div>
+    <!-- Reordered form groups: after the standard, prompt users to select a verb first, then content, measure, and finally the optional activity -->
+    <div class="form-group">
+      <label for="actionSelect" class="label-action">Action (How students will show it)</label>
+      <select id="actionSelect">
+        <option value="">-- Select a Bloom's taxonomy verb --</option>
+        <optgroup label="Remember (most concrete)">
+          <option value="define">define</option>
+          <option value="describe">describe</option>
+          <option value="identify">identify</option>
+          <option value="list">list</option>
+          <option value="recall">recall</option>
+        </optgroup>
+        <optgroup label="Understand">
+          <option value="classify">classify</option>
+          <option value="explain">explain</option>
+          <option value="summarize">summarize</option>
+          <option value="interpret">interpret</option>
+        </optgroup>
+        <optgroup label="Apply">
+          <option value="apply">apply</option>
+          <option value="demonstrate">demonstrate</option>
+          <option value="solve">solve</option>
+          <option value="use">use</option>
+        </optgroup>
+        <optgroup label="Analyze">
+          <option value="analyze">analyze</option>
+          <option value="compare">compare</option>
+          <option value="contrast">contrast</option>
+          <option value="organize">organize</option>
+        </optgroup>
+        <optgroup label="Evaluate">
+          <option value="evaluate">evaluate</option>
+          <option value="justify">justify</option>
+          <option value="critique">critique</option>
+          <option value="defend">defend</option>
+        </optgroup>
+        <optgroup label="Create (most abstract)">
+          <option value="create">create</option>
+          <option value="design">design</option>
+          <option value="construct">construct</option>
+          <option value="produce">produce</option>
+        </optgroup>
+      </select>
+      <input type="text" id="customAction" placeholder="Or type your own verb (e.g., illustrate)" style="margin-top:8px;" />
+      <!-- Action reminder: encourage selecting a single, clear verb -->
+      <p class="note" style="margin-top:4px;">Tip: choose one clear verb (e.g., use, analyze)</p>
+    </div>
+    <div class="form-group">
+      <!-- The content label gets an id for dynamic updates based on the selected action verb -->
+      <label id="contentLabel" for="contentInput" class="label-content">Content (What students are learning)</label>
+      <input type="text" id="contentInput" placeholder="e.g., the causes of the Civil War">
+      <!-- Content reminder: succinctly describe the concept or skill students are learning -->
+      <p class="note" style="margin-top:4px;">Tip: focus on the concept or skill (e.g., how the main character responds to a challenge)</p>
+    </div>
+    <div class="form-group">
+      <label for="measureSelect" class="label-measure">Measure (How well they need to do it)</label>
+      <select id="measureSelect">
+        <option value="">-- Select a measure --</option>
+        <option value="with 80% accuracy">with 80% accuracy</option>
+        <option value="with 90% accuracy">with 90% accuracy</option>
+        <option value="with complete accuracy">with complete accuracy</option>
+        <option value="independently">independently</option>
+        <option value="with minimal assistance">with minimal assistance</option>
+        <option value="in a written paragraph">in a written paragraph</option>
+        <option value="in an oral presentation">in an oral presentation</option>
+      </select>
+      <input type="text" id="customMeasure" placeholder="Or type your own measure (e.g., within 5 minutes)" style="margin-top:8px;" />
+      <!-- Measure reminder: suggest starting with a quantifier or quality and avoiding repetition of the content -->
+      <p class="note" style="margin-top:4px;">Tip: begin with a quantifier or quality (e.g., with 80% accuracy, at least two examples) and avoid repeating the content</p>
+      <p class="note">You can use the drop-down or provide your own action and measure using the text fields below. The generated sentence is a starting point—tweak wording as needed for natural flow.</p>
+    </div>
+    <div class="form-group">
+      <label for="activityInput" class="label-activity">Activity (What students will be doing)</label>
+      <input type="text" id="activityInput" placeholder="e.g., what they read in the first half of a fiction story">
+      <p class="note" style="margin-top:4px;">Example: based on what they read in the first half of a fiction story</p>
+    </div>
+    <button id="generateBtn">Generate Objective</button>
+    <div id="objectiveOutput" class="output" style="display:none;"></div>
+  </div>
+    <script>
+    (function() {
+      const actionSelect = document.getElementById('actionSelect');
+      const measureSelect = document.getElementById('measureSelect');
+      const customActionInput = document.getElementById('customAction');
+      const customMeasureInput = document.getElementById('customMeasure');
+      const standardInput = document.getElementById('standardInput');
+      const activityInput = document.getElementById('activityInput');
+
+      /**
+       * Update the content label and placeholders based on the chosen action verb.
+       * When the user selects or types an action, adjust prompts so that
+       * the content field clearly asks what students will do with the verb
+       * (e.g., "What will students identify?") and the custom measure field
+       * encourages quantifiers or quality descriptors.
+       */
+      function updatePrompts() {
+        const actionValue = customActionInput.value.trim() || actionSelect.value;
+        const contentLabel = document.getElementById('contentLabel');
+        const contentInput = document.getElementById('contentInput');
+        const customMeasureField = document.getElementById('customMeasure');
+        if (actionValue) {
+          contentLabel.textContent = `What will students ${actionValue}?`;
+          contentInput.placeholder = `e.g., ${actionValue} what?`;
+          // Provide a generic suggestion that starts with a quantifier or quality for the measure
+          customMeasureField.placeholder = 'e.g., at least two examples or within 5 minutes';
+        } else {
+          contentLabel.textContent = 'Content (What students are learning)';
+          contentInput.placeholder = 'e.g., the causes of the Civil War';
+          customMeasureField.placeholder = 'Or type your own measure (e.g., within 5 minutes)';
+        }
+      }
+
+      // Attach listeners to update prompts when the action changes or the custom action is typed
+      actionSelect.addEventListener('change', updatePrompts);
+      customActionInput.addEventListener('input', updatePrompts);
+
+      // Initialize prompts on page load
+      document.addEventListener('DOMContentLoaded', updatePrompts);
+
+      document.getElementById('generateBtn').addEventListener('click', function() {
+        const content = document.getElementById('contentInput').value.trim();
+        const standardText = standardInput.value.trim();
+        const activity = activityInput.value.trim();
+        let action = actionSelect.value;
+        let measure = measureSelect.value;
+
+        // Require either content or a standard to extract from
+        if (!content && !standardText) {
+          alert('Please enter the content students are learning or provide a standard to extract from.');
+          return;
+        }
+
+        // Use custom action if provided
+        const customAction = customActionInput.value.trim();
+        if (customAction) {
+          action = customAction;
+        }
+        if (!action) {
+          alert('Please select an action verb or type your own.');
+          return;
+        }
+        // Use custom measure if provided
+        const customMeasure = customMeasureInput.value.trim();
+        if (customMeasure) {
+          measure = customMeasure;
+        }
+        if (!measure) {
+          alert('Please select a measure or type your own.');
+          return;
+        }
+        let contentToUse = content;
+        // If content field is empty but a standard is provided, attempt to extract a content phrase
+        if (!contentToUse) {
+          if (standardText) {
+            contentToUse = extractContentFromStandard(standardText, action);
+            // populate the content input for transparency
+            document.getElementById('contentInput').value = contentToUse;
+          }
+        }
+        // Construct the objective sentence pieces. We include the activity prefix if provided.
+        // Compose the objective using HTML spans so each component can be color-coded via CSS.
+        // To improve readability, adjust the measure if it begins with the same verb (or its gerund form)
+        // as the selected action. For example, if action is "use" and measure begins with
+        // "using", remove the duplicated verb so the sentence reads "use ... at least 2"
+        // instead of "use using ...".
+        let adjustedMeasure = measure;
+        const lowerAction = action.toLowerCase();
+        const lowerMeasure = measure.toLowerCase();
+        // Remove duplication if measure starts with the action verb + whitespace
+        if (lowerMeasure.startsWith(lowerAction + ' ')) {
+          adjustedMeasure = measure.substring(action.length).trim();
+        } else {
+          // Attempt to remove gerund form (e.g., "using" when action is "use", "applying" when action is "apply")
+          const rootNoE = lowerAction.replace(/e$/, '');
+          const gerund = rootNoE + 'ing';
+          if (lowerMeasure.startsWith(gerund + ' ')) {
+            adjustedMeasure = measure.substring(gerund.length).trim();
+          }
+        }
+
+        // Attempt to reorder measure and content if measure begins with the content phrase.
+        let reorderInfo = reorderIfStartsWithContent(contentToUse, adjustedMeasure);
+        // Additionally, handle quantity phrases (e.g., "at least 4") that should precede the content
+        const quantityReorder = reorderForQuantity(contentToUse, adjustedMeasure);
+        if (quantityReorder.reordered) {
+          reorderInfo = { reordered: true, measure: quantityReorder.measure, content: quantityReorder.content };
+        }
+
+        let objectiveHtml = '';
+        // Determine placement of activity: if it begins with prepositional starters (based on, after, during, when, while, using, in),
+        // place it at the beginning; otherwise, place it at the end after the main objective with "while".
+        const activityPhrase = activity ? (activity.endsWith(',') ? activity.slice(0, -1) : activity).trim() : '';
+        const lowerAct = activityPhrase.toLowerCase();
+        const starters = ['based on', 'after', 'during', 'when', 'while', 'using', 'in'];
+        let placeActivityFirst = false;
+        if (activityPhrase) {
+          for (const s of starters) {
+            if (lowerAct.startsWith(s)) {
+              placeActivityFirst = true;
+              break;
+            }
+          }
+        }
+        // Build the main sentence without the activity
+        let mainSentence = '';
+        mainSentence += 'Students will ';
+        mainSentence += `<span class="action">${escapeHtml(action)}</span> `;
+        if (reorderInfo.reordered) {
+          mainSentence += `<span class="measure">${escapeHtml(reorderInfo.measure)}</span> `;
+          mainSentence += `<span class="content">${escapeHtml(reorderInfo.content)}</span>`;
+        } else {
+          mainSentence += `<span class="content">${escapeHtml(contentToUse)}</span> `;
+          mainSentence += `<span class="measure">${escapeHtml(adjustedMeasure)}</span>`;
+        }
+        if (activityPhrase) {
+          if (placeActivityFirst) {
+            // If the activity starts with a recognized starter (prepositional phrase like "Based on...", "In the story..."), place it at the beginning.
+            objectiveHtml += `<span class="activity">${escapeHtml(activityPhrase)}</span>, ` + mainSentence + '.';
+          } else {
+            // When the activity is appended at the end, decide on the appropriate connector.
+            // If the first word is itself a preposition (e.g., "on", "at", "in", "during"), simply append the phrase without adding another preposition.
+            const firstWord = activityPhrase.trim().split(/\s+/)[0].toLowerCase();
+            const preps = ['on', 'at', 'in', 'during', 'for', 'with', 'by'];
+            if (preps.includes(firstWord)) {
+              objectiveHtml += mainSentence + ' ' + `<span class="activity">${escapeHtml(activityPhrase)}</span>.`;
+            } else {
+              // Use "while" for verb phrases (ending in -ing), otherwise "during" for noun phrases
+              const useWhile = firstWord.endsWith('ing');
+              const connector = useWhile ? 'while ' : 'during ';
+              objectiveHtml += mainSentence + ' ' + connector + `<span class="activity">${escapeHtml(activityPhrase)}</span>.`;
+            }
+          }
+        } else {
+          objectiveHtml += mainSentence + '.';
+        }
+
+        const outputDiv = document.getElementById('objectiveOutput');
+        outputDiv.style.display = 'block';
+        outputDiv.innerHTML = objectiveHtml;
+      });
+
+      /**
+       * Attempt to extract a content phrase from the full standard text using simple heuristics.
+       * The function looks for common prepositions (for, to, about, on) to split the action and content,
+       * removes introductory phrases like "students will be able to", and drops the selected action if present.
+       * @param {string} standard - The full standard text provided by the user.
+       * @param {string} actionVerb - The selected action verb.
+       * @returns {string} A simple extracted content phrase.
+       */
+      function extractContentFromStandard(standard, actionVerb) {
+        let std = standard.trim();
+        // Remove trailing punctuation
+        std = std.replace(/[\.;:!?]$/, '');
+        // Lowercase for pattern matching
+        const lowerStd = std.toLowerCase();
+        // List of intro phrases to remove from the start
+        const prefixes = [
+          'students will be able to',
+          'students will be able',
+          'students will',
+          'students should be able to',
+          'students should'
+        ];
+        let modifiedStd = std;
+        for (const prefix of prefixes) {
+          if (lowerStd.startsWith(prefix)) {
+            modifiedStd = std.substring(prefix.length).trim();
+            break;
+          }
+        }
+        let candidate = modifiedStd;
+        // Remove the selected action verb at the start if present (e.g., "write" in "write a summary")
+        if (actionVerb) {
+          const regex = new RegExp('^' + actionVerb + '\\b\s*', 'i');
+          candidate = candidate.replace(regex, '').trim();
+        }
+        // Remove leading linking words or articles
+        candidate = candidate.replace(/^\b(for|to|about|on|a|an|the)\b\s+/i, '').trim();
+        return candidate;
+      }
+
+      /**
+       * Escape HTML special characters to prevent injection issues when inserting user input into innerHTML.
+       * @param {string} str
+       * @returns {string}
+       */
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;')
+                  .replace(/"/g, '&quot;')
+                  .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Determine if the adjusted measure phrase begins with the content phrase.
+       * If so, return an object with reordered measure and content for smoother phrasing.
+       * For example, if content is "transition words" and measure is
+       * "transition words at least 2", the function returns
+       * { reordered: true, measure: "at least 2", content: "transition words" }
+       * so that the final sentence becomes "Students will use at least 2 transition words".
+       * Otherwise, returns { reordered: false } and the original values should be used.
+       * @param {string} contentPhrase
+       * @param {string} measurePhrase
+       * @returns {Object}
+       */
+      function reorderIfStartsWithContent(contentPhrase, measurePhrase) {
+        const lcContent = contentPhrase.toLowerCase().trim();
+        const lcMeasure = measurePhrase.toLowerCase().trim();
+        // Only attempt reordering if the measure begins with the content phrase and the content is not empty
+        if (lcContent && lcMeasure.startsWith(lcContent)) {
+          // Remove the content phrase from the start of the measure
+          let remainder = measurePhrase.substring(contentPhrase.length).trim();
+          // Remove common connecting prepositions from the start of remainder.
+          // We deliberately avoid stripping "at" here because phrases like "at least"
+          // form part of the quantitative measure and should stay intact.
+          remainder = remainder.replace(/^(of|in|using|with|for|on|to)\b\s*/i, '').trim();
+          // If remainder is empty, return false (we cannot reorder)
+          if (!remainder) {
+            return { reordered: false };
+          }
+          return { reordered: true, measure: remainder, content: contentPhrase };
+        }
+        return { reordered: false };
+      }
+
+      /**
+       * Detects if the measure phrase expresses a quantitative requirement (e.g., "at least 4")
+       * and should precede the content phrase. This helps form natural sentences like
+       * "identify at least 4 words" instead of "identify words at least 4". The function
+       * strips any leading "with" from the measure and removes a leading article
+       * (the/a/an) from the content when reordering.
+       * @param {string} contentPhrase
+       * @param {string} measurePhrase
+       * @returns {Object}
+       */
+      function reorderForQuantity(contentPhrase, measurePhrase) {
+        if (!measurePhrase) return { reordered: false };
+        let measureTrim = measurePhrase.trim();
+        let lower = measureTrim.toLowerCase();
+        // Remove leading "with" if present
+        if (lower.startsWith('with ')) {
+          measureTrim = measureTrim.substring(5).trim();
+          lower = measureTrim.toLowerCase();
+        }
+        // List of prefixes indicating a quantity requirement
+        const quantityPrefixes = ['at least', 'at most', 'no more than', 'no less than', 'minimum of', 'maximum of', 'more than', 'less than', 'fewer than'];
+        let hasPrefix = false;
+        for (const p of quantityPrefixes) {
+          if (lower.startsWith(p)) {
+            hasPrefix = true;
+            break;
+          }
+        }
+        if (!hasPrefix) {
+          return { reordered: false };
+        }
+        // Remove leading article (the/a/an) from content
+        const contentNoArticle = contentPhrase.replace(/^(\s*)(the|a|an)\b\s+/i, '$1').trim();
+        if (!contentNoArticle) {
+          return { reordered: false };
+        }
+        // If the content begins with possessive pronouns like "their own", restructure
+        // the phrase to place the possessive at the end (e.g., "their own learning objective"
+        // becomes "learning objective of their own") to improve grammar when preceded by
+        // a quantity (e.g., "at least one").
+        let adjustedContent = contentNoArticle;
+        const possessiveMatch = /^(their|his|her|our|my|your)\s+own\s+(.*)$/i.exec(contentNoArticle);
+        if (possessiveMatch) {
+          const pronoun = possessiveMatch[1].toLowerCase();
+          const nounPhrase = possessiveMatch[2];
+          adjustedContent = nounPhrase + ' of ' + pronoun + ' own';
+        }
+
+        // Helper to pluralize individual words (basic English plural rules)
+        function pluralizeWord(word) {
+          const lower = word.toLowerCase();
+          // already plural if ends with s but not double s (process -> singular)
+          if (/(s)$/i.test(lower) && !/(ss)$/i.test(lower)) {
+            return word;
+          }
+          // y preceded by consonant -> ies
+          if (/[b-df-hj-np-tv-z]y$/i.test(lower)) {
+            return word.slice(0, -1) + 'ies';
+          }
+          // ends with s, x, z, ch, sh, or ss -> es
+          if (/(s|x|z|ch|sh|ss)$/i.test(lower)) {
+            return word + 'es';
+          }
+          return word + 's';
+        }
+        // Pluralize the appropriate noun in the content if the quantity suggests more than one.
+        function pluralizeContentPhrase(phrase) {
+          // If the phrase contains 'of' or 'between', pluralize the last word before the preposition
+          const splitRe = /\b(of|between)\b/i;
+          if (splitRe.test(phrase)) {
+            const parts = phrase.split(splitRe);
+            const before = parts[0].trim();
+            const rest = phrase.substring(before.length);
+            const words = before.split(/\s+/);
+            const last = words[words.length - 1];
+            const plural = pluralizeWord(last);
+            return before.replace(new RegExp('\\b' + last + '\\b'), plural) + rest;
+          } else {
+            // otherwise pluralize the last word of the phrase
+            const words = phrase.split(/\s+/);
+            const last = words[words.length - 1];
+            const plural = pluralizeWord(last);
+            return phrase.replace(new RegExp('\\b' + last + '\\b'), plural);
+          }
+        }
+
+        // Determine if the measure implies a plural quantity (>1). If so, pluralize the noun in adjustedContent.
+        let needsPlural = false;
+        // Check for numeric value in measure
+        const numMatch = measureTrim.match(/\d+/);
+        if (numMatch) {
+          const num = parseInt(numMatch[0], 10);
+          if (num > 1) needsPlural = true;
+          if (num === 1) needsPlural = false;
+        } else {
+          // If no explicit number but indefinite quantifier is present, treat as plural
+          const pluralPrefixes = ['at least', 'at most', 'no more than', 'no less than', 'more than', 'less than', 'fewer than', 'minimum of', 'maximum of'];
+          for (const p of pluralPrefixes) {
+            if (lower.startsWith(p)) {
+              needsPlural = true;
+              break;
+            }
+          }
+        }
+        if (needsPlural) {
+          adjustedContent = pluralizeContentPhrase(adjustedContent);
+        }
+        return { reordered: true, measure: measureTrim, content: adjustedContent };
+      }
+    })();
+    </script>
+</body>
+</html>
